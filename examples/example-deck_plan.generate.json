@@ -1,0 +1,287 @@
+{
+  "_note": "示例（EXAMPLE only, local self-test on arXiv:1706.03762; not a formal case answer)",
+  "case_id": "LOCAL-TEST-1",
+  "mode": "generate",
+  "template": "artifacts/target-template.pptx",
+  "audience": "组会",
+  "language": "zh",
+  "duration_min": 10,
+  "target_slide_count": 8,
+  "footer_text": "Group Meeting | Vaswani et al. (2017)",
+  "show_source_line": true,
+  "revision_note": "Initial 8-slide group-meeting deck generated from paper.pdf",
+  "uncertainty": [
+    "Figure 1 and Figure 2 are embedded as extracted raster crops without interactive vector decomposition."
+  ],
+  "slides": [
+    {
+      "id": "S1",
+      "role": "title",
+      "title": "Attention Is All You Need",
+      "subtitle": "Ashish Vaswani et al. (NeurIPS 2017) | 组会论文精讲",
+      "notes": "开场介绍本文核心工作：完全摒弃循环与卷积结构，仅基于注意力机制构建序列转导模型 Transformer。",
+      "time_sec": 30,
+      "sources": [
+        {
+          "kind": "page",
+          "locator": "Title & Abstract, p.1",
+          "quote": "We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely."
+        }
+      ],
+      "change_reason": "Title slide matching workorder metadata"
+    },
+    {
+      "id": "S2",
+      "role": "problem",
+      "title": "循环结构限制并行度，卷积长程依赖路径仍随距离增长",
+      "bullets": [
+        "RNN 隐状态 ht 依赖 ht-1，样本内顺序计算难以并行",
+        "ConvS2S 关联任意两位置需 O(n) 操作，ByteNet 需 O(logk(n))",
+        "Self-Attention 将任意位置最大路径长度降至 O(1)",
+        "在序列建模中无需递归即可捕获全局输入输出依赖"
+      ],
+      "notes": "先交代研究动机：RNN 在长序列下受显存和串行计算限制，CNN 虽可并行但长距离信号路径仍不是常数级，Transformer 将路径长度压到 O(1)。",
+      "time_sec": 75,
+      "sources": [
+        {
+          "kind": "section",
+          "locator": "Section 1-2, p.2",
+          "quote": "This inherently sequential nature precludes parallelization within training examples, which becomes critical at longer sequence lengths"
+        },
+        {
+          "kind": "table",
+          "locator": "Table 1, p.6",
+          "quote": "In the Transformer this is reduced to a constant number of operations"
+        }
+      ],
+      "change_reason": "Problem & motivation grounded in Sections 1-2"
+    },
+    {
+      "id": "S3",
+      "role": "method",
+      "title": "Transformer 采用 N=6 层编码器-解码器纯自注意力堆叠",
+      "bullets": [
+        "编码器堆叠 N = 6 层，每层含多头自注意力与逐位置前馈网络",
+        "子层统一采用残差连接与 LayerNorm(x + Sublayer(x))",
+        "所有子层及嵌入输出维度统一为 dmodel = 512",
+        "解码器增加掩码自注意力与编码器-解码器交叉注意力"
+      ],
+      "image": {
+        "path": "figures/fig1_p3.png",
+        "caption": "Figure 1: The Transformer - model architecture.",
+        "source": "Figure 1, p.3"
+      },
+      "notes": "结合 Figure 1 讲解整体架构：左侧 Encoder N=6 层，右侧 Decoder N=6 层，注意 Decoder 中 masked self-attention 防止看到后续位置。",
+      "time_sec": 90,
+      "sources": [
+        {
+          "kind": "figure",
+          "locator": "Figure 1 & Section 3.1, p.3",
+          "quote": "The encoder is composed of a stack of N = 6 identical layers."
+        },
+        {
+          "kind": "section",
+          "locator": "Section 3.1, p.3",
+          "quote": "all sub-layers in the model, as well as the embedding layers, produce outputs of dimension dmodel = 512."
+        }
+      ],
+      "change_reason": "Architecture overview with non-cropped Figure 1"
+    },
+    {
+      "id": "S4",
+      "role": "method",
+      "title": "缩放点积与 h=8 多头注意力兼顾矩阵效率与多子空间表征",
+      "bullets": [
+        "点积除以 √dk，防止 dk 较大时 softmax 梯度进入极小区",
+        "使用高效矩阵乘法实现，速度与显存显著优于加性注意力",
+        "Multi-Head 将 Q/K/V 线性投影 h 次并行计算（基础模型 h=8）",
+        "配合正弦/余弦位置编码注入序列绝对与相对位置信息"
+      ],
+      "image": {
+        "path": "figures/fig2_p4.png",
+        "caption": "Figure 2: Scaled Dot-Product Attention & Multi-Head Attention.",
+        "source": "Figure 2, p.4"
+      },
+      "notes": "重点解释为什么要除以 √dk：当 q 和 k 各分量方差为 1 时点积方差为 dk，不缩放会使 softmax 饱和。多头注意力则允许模型同时关注不同位置的不同表征子空间。",
+      "time_sec": 90,
+      "sources": [
+        {
+          "kind": "figure",
+          "locator": "Figure 2 & Section 3.2, p.4",
+          "quote": "We compute the dot products of the query with all keys, divide each by √dk, and apply a softmax function to obtain the weights on the values."
+        }
+      ],
+      "change_reason": "Core attention mechanism with Figure 2"
+    },
+    {
+      "id": "S5",
+      "role": "comparison",
+      "title": "自注意力在 O(1) 路径长度下显著降低串行计算复杂度",
+      "bullets": [
+        "相比 Recurrent O(n)，Self-Attention 串行步数降至 O(1)",
+        "当序列长度 n 小于表示维度 d 时，单层复杂度 O(n^2·d) 低于 O(n·d^2)"
+      ],
+      "table": {
+        "header": [
+          "Layer Type",
+          "Complexity per Layer",
+          "Sequential Ops",
+          "Max Path Length"
+        ],
+        "rows": [
+          [
+            "Self-Attention",
+            "O(n2 · d)",
+            "O(1)",
+            "O(1)"
+          ],
+          [
+            "Recurrent",
+            "O(n · d2)",
+            "O(n)",
+            "O(n)"
+          ],
+          [
+            "Convolutional",
+            "O(k · n · d2)",
+            "O(1)",
+            "O(logk(n))"
+          ],
+          [
+            "Self-Attention (restricted)",
+            "O(r · n · d)",
+            "O(1)",
+            "O(n/r)"
+          ]
+        ],
+        "source": "Table 1, p.6"
+      },
+      "notes": "对照 Table 1 说明三项核心指标：单层复杂度、顺序操作数和最大路径长度，这也是 Transformer 可大规模并行训练的理论依据。",
+      "time_sec": 75,
+      "sources": [
+        {
+          "kind": "table",
+          "locator": "Table 1, p.6",
+          "quote": "Maximum path lengths, per-layer complexity and minimum number of sequential operations for different layer types."
+        }
+      ],
+      "change_reason": "Complexity comparison redrawn faithfully from Table 1"
+    },
+    {
+      "id": "S6",
+      "role": "results",
+      "title": "WMT14 英德达 28.4 BLEU、英法达 41.8 BLEU，训练成本大幅降低",
+      "bullets": [
+        "WMT14 EN-DE：Transformer (big) 达 28.4 BLEU（超越既有集成模型 > 2.0 BLEU）",
+        "WMT14 EN-FR：Transformer (big) 达 41.8 BLEU，8 张 P100 训练 3.5 days"
+      ],
+      "table": {
+        "header": [
+          "Model",
+          "EN-DE BLEU",
+          "EN-FR BLEU",
+          "EN-DE FLOPs",
+          "EN-FR FLOPs"
+        ],
+        "rows": [
+          [
+            "GNMT + RL Ensemble [38]",
+            "26.30",
+            "41.16",
+            "1.8 · 10^20",
+            "1.1 · 10^21"
+          ],
+          [
+            "ConvS2S Ensemble [9]",
+            "26.36",
+            "41.29",
+            "7.7 · 10^19",
+            "1.2 · 10^21"
+          ],
+          [
+            "Transformer (base model)",
+            "27.3",
+            "38.1",
+            "3.3 · 10^18",
+            "-"
+          ],
+          [
+            "Transformer (big)",
+            "28.4",
+            "41.8",
+            "2.3 · 10^19",
+            "-"
+          ]
+        ],
+        "source": "Table 2, p.8"
+      },
+      "notes": "主实验结果（Table 2）：不仅 base 模型已超过此前所有单模型与集成模型，big 模型在 EN-DE 达到 28.4 BLEU，EN-FR 达到 41.8 BLEU，而浮点计算成本低 1–2 个数量级。",
+      "time_sec": 90,
+      "sources": [
+        {
+          "kind": "table",
+          "locator": "Table 2 & Section 6.1, p.8",
+          "quote": "establishing a new state-of-the-art BLEU score of 28.4."
+        },
+        {
+          "kind": "page",
+          "locator": "Abstract, p.1",
+          "quote": "our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs"
+        }
+      ],
+      "change_reason": "Main quantitative results from Table 2"
+    },
+    {
+      "id": "S7",
+      "role": "ablation",
+      "title": "消融与解析实验验证头数平衡及跨任务泛化能力",
+      "bullets": [
+        "Table 3 (newstest2013)：base (h=8, dk=64) 取得 25.8 BLEU，单头 h=1 降为 24.9",
+        "过多注意力头同样损害质量：h=32, dk=16 时降至 25.4 BLEU",
+        "学习位置嵌入与正弦位置编码效果接近（Section 3.5）",
+        "WSJ Section 23 句法解析：4 层 Transformer 达 91.3（纯监督）与 92.7 F1（半监督）"
+      ],
+      "notes": "说明消融与泛化实验：注意力头数存在最优平衡，并非越多越好；此外模型未经专门调参即在 WSJ 句法解析取得 92.7 F1。",
+      "time_sec": 80,
+      "sources": [
+        {
+          "kind": "table",
+          "locator": "Table 3, p.9",
+          "quote": "All metrics are on the English-to-German translation development set, newstest2013."
+        },
+        {
+          "kind": "table",
+          "locator": "Table 4, p.10",
+          "quote": "The Transformer generalizes well to English constituency parsing (Results are on Section 23 of WSJ)"
+        }
+      ],
+      "change_reason": "Ablation (Table 3) and constituency parsing generalization (Table 4)"
+    },
+    {
+      "id": "S8",
+      "role": "limitations",
+      "title": "总结与局限：O(n^2) 计算随长序列受限，未来探索局部受限注意力",
+      "bullets": [
+        "核心贡献：首个完全依赖自注意力的序列转导架构，兼顾精度与并行训练速度",
+        "局限一：当序列长度 n 远大于 d 时，全局自注意力单层复杂度呈 O(n^2) 增长",
+        "局限二：单次步长内注意力加权平均会降低有效分辨率（需多头弥补）",
+        "未来方向：拓展图像/音频/视频模态，研究局部受限注意力以处理超长输入"
+      ],
+      "notes": "收尾总结贡献，并坦诚指出论文讨论的局限性与未来工作：局部受限注意力与非文本模态拓展。",
+      "time_sec": 70,
+      "sources": [
+        {
+          "kind": "section",
+          "locator": "Section 7 Conclusion, p.10",
+          "quote": "We plan to extend the Transformer to problems involving input and output modalities other than text and to investigate local, restricted attention mechanisms"
+        },
+        {
+          "kind": "section",
+          "locator": "Section 2, p.2",
+          "quote": "at the cost of reduced effective resolution due to averaging attention-weighted positions, an effect we counteract with Multi-Head Attention"
+        }
+      ],
+      "change_reason": "Conclusion and limitations grounded in Sections 2 & 7"
+    }
+  ]
+}

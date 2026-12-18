@@ -1,0 +1,17 @@
+{
+  "_note": "示例工单（Synthetic EXAMPLE only, not a formal test case）",
+  "case_id": "EXAMPLE-SYN-01",
+  "mode": "generate",
+  "audience": "组会（课题组同学与导师）",
+  "language": "zh",
+  "duration_min": 10,
+  "target_slide_count": 8,
+  "footer_text": "Group Meeting | Source-Grounded Academic Slides",
+  "template": "artifacts/target-template.pptx",
+  "preserve_master": true,
+  "requirements": [
+    "覆盖研究问题、核心方法、关键实验结果与局限性",
+    "每页需有明确页级主张、讲稿备注及论文原文/图表定位",
+    "不得篡改模板字体配色，不得裁剪论文原图"
+  ]
+}

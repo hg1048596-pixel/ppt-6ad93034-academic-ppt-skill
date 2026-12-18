@@ -1,0 +1,89 @@
+{
+  "_note": "示例（EXAMPLE only, local self-test on arXiv:1706.03762; not a formal case answer)",
+  "case_id": "LOCAL-TEST-1",
+  "mode": "edit",
+  "base_deck": "artifacts/starting-deck.pptx",
+  "audience": "组会",
+  "language": "zh",
+  "duration_min": 5,
+  "target_slide_count": 4,
+  "footer_text": "Group Meeting | Vaswani et al. (2017)",
+  "show_source_line": true,
+  "revision_note": "Keep slides 1-2 untouched, delete outdated slide 3, correct slide 4 BLEU number, add ablation slide",
+  "slides": [
+    {
+      "id": "S1_keep",
+      "role": "title",
+      "keep_slide": 1,
+      "title": "Attention Is All You Need",
+      "time_sec": 30,
+      "sources": [
+        {
+          "kind": "deck_slide",
+          "locator": "starting-deck slide 1",
+          "quote": "Attention Is All You Need"
+        }
+      ],
+      "change_reason": "Keep title slide untouched from starting deck"
+    },
+    {
+      "id": "S2_keep",
+      "role": "problem",
+      "keep_slide": 2,
+      "title": "Recurrent models bottleneck sequence parallelization",
+      "notes": "Recurrent models process tokens sequentially.",
+      "time_sec": 90,
+      "sources": [
+        {
+          "kind": "deck_slide",
+          "locator": "starting-deck slide 2",
+          "quote": "This inherently sequential nature precludes parallelization within training examples"
+        }
+      ],
+      "change_reason": "Keep background slide untouched from starting deck"
+    },
+    {
+      "id": "S4_edited",
+      "role": "results",
+      "keep_slide": 4,
+      "title": "Transformer achieves strong translation quality",
+      "edits": [
+        {
+          "op": "replace_text",
+          "find": "27.1 BLEU (outdated draft number)",
+          "replace": "28.4 BLEU (Transformer big, Table 2)"
+        }
+      ],
+      "notes": "Corrected WMT14 EN-DE BLEU from draft 27.1 to verified 28.4 per Table 2 (p.8).",
+      "time_sec": 90,
+      "sources": [
+        {
+          "kind": "table",
+          "locator": "Table 2, p.8",
+          "quote": "establishing a new state-of-the-art BLEU score of 28.4."
+        }
+      ],
+      "change_reason": "Fix outdated 27.1 BLEU draft number to verified 28.4 BLEU from Table 2"
+    },
+    {
+      "id": "S5_added",
+      "role": "ablation",
+      "title": "消融实验：多头数量 h=8 平衡表征能力与计算效率",
+      "bullets": [
+        "Table 3 (newstest2013)：base 模型 (h=8, dk=64) 达到 25.8 BLEU",
+        "单头注意力 (h=1) 下降 0.9 BLEU 至 24.9",
+        "头数过多 (h=32, dk=16) 降至 25.4 BLEU"
+      ],
+      "notes": "新增消融页面，补充说明为什么默认采用 h=8 头注意力。",
+      "time_sec": 90,
+      "sources": [
+        {
+          "kind": "table",
+          "locator": "Table 3, p.9",
+          "quote": "All metrics are on the English-to-German translation development set, newstest2013."
+        }
+      ],
+      "change_reason": "Added ablation summary slide after removing outdated slide 3"
+    }
+  ]
+}
